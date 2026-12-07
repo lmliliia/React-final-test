@@ -41,8 +41,8 @@ Redux (Redux Toolkit) використовується для всього ст�
 Потрібен Node.js 18+.
 
 ```bash
-git clone <https://github.com/lmliliia/React-final-test>
-cd <React-final-test>
+git clone https://github.com/lmliliia/React-final-test.git
+cd React-final-test
 npm install
 npm run dev
 ```

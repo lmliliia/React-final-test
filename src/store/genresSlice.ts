@@ -50,7 +50,8 @@ const genresSlice = createSlice({
 export default genresSlice.reducer;
 
 export const selectGenres = (state: RootState) => state.genres.items;
-
+export const selectGenresStatus = (state: RootState) => state.genres.status;
+export const selectGenresError = (state: RootState) => state.genres.error;
 /** { [id]: name } для швидкого пошуку назви жанру за id */
 export const selectGenresMap = createSelector([selectGenres], (genres) =>
   Object.fromEntries(genres.map((g) => [g.id, g.name])) as Record<number, string>

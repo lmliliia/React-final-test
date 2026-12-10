@@ -1,15 +1,12 @@
-import { useUser } from '../context/UserContext';
+import { CURRENT_USER } from '../constants';
 
-// За завданням — просто захардкоджене маленьке коло та ім'я (береться з UserContext).
 export default function UserInfo() {
-  const { user } = useUser();
-
-  return (
-    <div className="user-info">
+    return (
+        <div className="user-info">
       <span className="user-info__avatar" aria-hidden="true">
-        {user.initials}
+        {CURRENT_USER.initials}
       </span>
-      <span className="user-info__name">{user.name}</span>
-    </div>
-  );
+            <span className="user-info__name">{CURRENT_USER.name}</span>
+        </div>
+    );
 }

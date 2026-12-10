@@ -18,7 +18,6 @@
 - **TypeScript** (strict) + React 18 + Vite
 - React Router 6 (роутинг, стан сторінки зберігається в URL)
 - Axios (сервісний шар з interceptors: токен, мова, обробка помилок)
-- Context API (`UserContext` + `useMemo`)
 - Redux Toolkit + React Redux (`createAsyncThunk`, селектори, типізовані хуки `useAppDispatch` / `useAppSelector`)
 - Типи моделей (`src/models`) замість PropTypes, `React.lazy` + `Suspense`, `memo`, `useMemo`, `useCallback`, власний хук `useDebounce`, `ErrorBoundary`
 
@@ -29,7 +28,7 @@ Redux (Redux Toolkit) використовується для всього ст�
 | Slice (`src/store/`) | Що зберігає | Асинхронна дія (thunk) |
 | --- | --- | --- |
 | `moviesSlice.ts` | список фільмів, поточна сторінка, кількість сторінок, `status`, `error` | `fetchMovies` (усі фільми, пошук, сортування, фільтр по жанру) |
-| `genresSlice.ts` | список жанрів | `fetchGenres` |
+| `genresSlice.ts` | список жанрів, `status`, `error` | `fetchGenres` |
 | `movieDetailsSlice.ts` | окремий фільм з акторами | `fetchMovieDetails` |
 
 - Store створюється в `src/store/index.ts` (`configureStore`) і підключається в `main.tsx` через `<Provider>`.
@@ -96,59 +95,4 @@ VITE_TMDB_LANGUAGE=en-US
 - **Пошук** у шапці: результати з'являються через 0.5 с після введення (debounce) або по Enter. Очищення поля повертає на `/`.
 - **Сортування** недоступне в режимі пошуку — пошуковий endpoint TMDB його не підтримує.
 - **Пагінація** з вікном сторінок (`1 … 4 5 [6] 7 8 … 500`); TMDB віддає максимум 500 сторінок.
-- Усе (сторінка, сортування, жанр, пошук) зберігається в URL, тому посилання можна копіювати, а кнопки «назад/вперед» працюють.
-
-## Структура проєкту
-
-```
-src/
-├── api/client.ts               # налаштований Axios: baseURL, interceptors (токен, мова, помилки)
-├── api/tmdb.ts                 # service layer: getMovies, searchMovies, getGenres, getMovieDetails
-├── models/                     # TypeScript-типи: Movie, MovieDetails, Genre, PaginatedResponse...
-├── constants/index.ts          # MAX_PAGES, варіанти сортування, тип SortValue
-├── store/                      # Redux: moviesSlice, genresSlice, movieDetailsSlice, hooks.ts
-├── context/UserContext.tsx     # Context API: поточний користувач + хук useUser
-├── hooks/useDebounce.ts
-├── components/
-│   ├── Sidebar.tsx             # ліва панель: логотип + меню жанрів (GenresList)
-│   ├── Header.tsx              # верхня панель: пошук, UserInfo
-│   ├── HeroBanner.tsx          # банер із головним фільмом видачі
-│   ├── UserInfo.tsx            # захардкоджене коло з ініціалами та ім'я
-│   ├── MoviesList.tsx          # рендерить MoviesListCard
-│   ├── MoviesListCard.tsx      # картка з усією інформацією про фільм
-│   ├── PosterPreview.tsx       # зображення фільму
-│   ├── StarsRating.tsx         # власні зірки (рейтинг 0–10 -> 5 зірок з дробовим заповненням)
-│   ├── MovieInfo.tsx           # назва, опис, бейджі
-│   ├── GenreBadge.tsx          # бейдж жанру (посилання)
-│   ├── GenresList.tsx          # меню жанрів
-│   ├── SortSelect.tsx, Pagination.tsx
-│   └── Loader.tsx, ErrorMessage.tsx, ErrorBoundary.tsx
-├── containers/
-│   ├── MoviesPage.tsx          # основний контейнер
-│   ├── MovieDetailsPage.tsx    # розширений опис (lazy-завантаження)
-│   └── NotFoundPage.tsx
-├── App.tsx, main.tsx, styles.css, vite-env.d.ts
-```
-
-## Що з курсу використано
-
-| Тема | Де |
-| --- | --- |
-| Компоненти, `children`, `map` | `components/`, `ErrorBoundary`, списки карток/жанрів |
-| `useState`, `useEffect`, State lift | `MoviesPage`, `Header` |
-| Service layer, Axios, `.env` | `api/client.ts`, `api/tmdb.ts`, `.env` |
-| Router: basic, dynamic routes, state forward | `App.tsx`, `MovieInfo.tsx`, `MovieDetailsPage.tsx` |
-| Pagination | `components/Pagination.tsx` |
-| `memo`, `useCallback`, `useMemo` | `MoviesListCard`, `MoviesPage`, `Pagination`, `UserContext` |
-| Custom hooks | `useDebounce`, `useUser`, `useAppDispatch` / `useAppSelector` |
-| Context API (+ `useMemo`) | `context/UserContext.tsx` |
-| Redux Toolkit, `createAsyncThunk` | `store/` |
-| TypeScript | весь проєкт |
-
-## Нотатки про API
-
-- У Postman-колекції пошук ішов на `/search/keyword`, але він повертає **ключові слова**, а не фільми.
-  Для пошуку за назвою використано `/search/movie?query=…`.
-- Для «Top rated» додається `vote_count.gte=300`, інакше нагорі опиняються фільми з одним голосом;
-  для «Newest first» — `primary_release_date.lte=сьогодні`, щоб не показувати ще не випущені фільми.
-- Застарілі запити скасовуються (`AbortController` через `createAsyncThunk`), тому швидке перемикання сторінок/жанрів не дає «гонки» відповідей.
+- **Помилка завантаження жанрів** показується в лівому меню разом із кнопкою «Try again», яка повторює

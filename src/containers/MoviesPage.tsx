@@ -5,7 +5,7 @@ import { fetchMovies, selectMovies } from '../store/moviesSlice';
 import { selectGenres, selectGenresMap } from '../store/genresSlice';
 import { DEFAULT_SORT, MAX_PAGES, isSortValue } from '../constants';
 import type { SortValue } from '../constants';
-import type { Genre } from '../models';
+import { mapGenreIds } from '../utils/genres';
 import MoviesList from '../components/MoviesList';
 import HeroBanner from '../components/HeroBanner';
 import SortSelect from '../components/SortSelect';
@@ -57,25 +57,25 @@ export default function MoviesPage() {
   }, [dispatch, page, sortBy, genreId, query, attempt]);
 
   const updateParams = useCallback(
-    (changes: ParamChanges) => {
-      setSearchParams((prev) => {
-        const next = new URLSearchParams(prev);
-        Object.entries(changes).forEach(([key, value]) => {
-          if (value === null) next.delete(key);
-          else next.set(key, String(value));
+      (changes: ParamChanges) => {
+        setSearchParams((prev) => {
+          const next = new URLSearchParams(prev);
+          Object.entries(changes).forEach(([key, value]) => {
+            if (value === null) next.delete(key);
+            else next.set(key, String(value));
+          });
+          return next;
         });
-        return next;
-      });
-    },
-    [setSearchParams]
+      },
+      [setSearchParams]
   );
 
   const handlePageChange = (newPage: number) =>
-    updateParams({ page: newPage === 1 ? null : newPage });
+      updateParams({ page: newPage === 1 ? null : newPage });
 
   // зміна сортування повертає на першу сторінку
   const handleSortChange = (value: SortValue) =>
-    updateParams({ sort: value === DEFAULT_SORT ? null : value, page: null });
+      updateParams({ sort: value === DEFAULT_SORT ? null : value, page: null });
 
   const activeGenre = genres.find((g) => String(g.id) === genreId);
   let title = 'All movies';
@@ -85,37 +85,33 @@ export default function MoviesPage() {
   // банер показуємо на першій сторінці звичайної видачі (не в пошуку)
   const showHero = status === 'succeeded' && !isSearch && page === 1 && items.length > 0;
   const heroMovie = showHero ? items[0] : null;
-  const heroGenres: Genre[] = heroMovie
-    ? heroMovie.genre_ids
-        .filter((id) => genresMap[id])
-        .map((id) => ({ id, name: genresMap[id] }))
-    : [];
+  const heroGenres = heroMovie ? mapGenreIds(heroMovie.genre_ids, genresMap) : [];
   const listMovies = showHero ? items.slice(1) : items;
 
   return (
-    <section>
-      {heroMovie && (
-        <HeroBanner movie={heroMovie} genres={heroGenres} label={HERO_LABELS[sortBy]} />
-      )}
+      <section>
+        {heroMovie && (
+            <HeroBanner movie={heroMovie} genres={heroGenres} label={HERO_LABELS[sortBy]} />
+        )}
 
-      <div className="toolbar">
-        <h1 className="toolbar__title">{title}</h1>
-        {/* пошуковий endpoint TMDB не вміє сортувати, тому в режимі пошуку вимикаємо */}
-        <SortSelect value={sortBy} onChange={handleSortChange} disabled={isSearch} />
-      </div>
+        <div className="toolbar">
+          <h1 className="toolbar__title">{title}</h1>
+          {/* пошуковий endpoint TMDB не вміє сортувати, тому в режимі пошуку вимикаємо */}
+          <SortSelect value={sortBy} onChange={handleSortChange} disabled={isSearch} />
+        </div>
 
-      {status === 'failed' && (
-        <ErrorMessage message={error} onRetry={() => setAttempt((n) => n + 1)} />
-      )}
+        {status === 'failed' && (
+            <ErrorMessage message={error} onRetry={() => setAttempt((n) => n + 1)} />
+        )}
 
-      {(status === 'loading' || status === 'idle') && <Loader />}
+        {(status === 'loading' || status === 'idle') && <Loader />}
 
-      {status === 'succeeded' && (
-        <>
-          <MoviesList movies={listMovies} genresMap={genresMap} />
-          <Pagination page={page} totalPages={totalPages} onChange={handlePageChange} />
-        </>
-      )}
-    </section>
+        {status === 'succeeded' && (
+            <>
+              <MoviesList movies={listMovies} genresMap={genresMap} />
+              <Pagination page={page} totalPages={totalPages} onChange={handlePageChange} />
+            </>
+        )}
+      </section>
   );
 }

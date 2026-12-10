@@ -2,7 +2,8 @@ import { memo, useMemo } from 'react';
 import PosterPreview from './PosterPreview';
 import StarsRating from './StarsRating';
 import MovieInfo from './MovieInfo';
-import type { Genre, Movie } from '../models';
+import { mapGenreIds } from '../utils/genres';
+import type { Movie } from '../models';
 
 interface MoviesListCardProps {
     movie: Movie;
@@ -13,11 +14,8 @@ interface MoviesListCardProps {
 function MoviesListCard({ movie, genresMap }: MoviesListCardProps) {
     const year = movie.release_date ? movie.release_date.slice(0, 4) : '—';
 
-    const genres: Genre[] = useMemo(
-        () =>
-            movie.genre_ids
-                .filter((id) => genresMap[id])
-                .map((id) => ({ id, name: genresMap[id] })),
+    const genres = useMemo(
+        () => mapGenreIds(movie.genre_ids, genresMap),
         [movie.genre_ids, genresMap]
     );
 

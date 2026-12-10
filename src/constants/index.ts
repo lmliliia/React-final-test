@@ -16,3 +16,8 @@ export const DEFAULT_SORT: SortValue = 'popularity.desc';
 export function isSortValue(value: string | null): value is SortValue {
   return SORT_OPTIONS.some((option) => option.value === value);
 }
+
+export const CURRENT_USER = {
+  name: 'Liliia Merzlykina',
+  initials: 'LM',
+};

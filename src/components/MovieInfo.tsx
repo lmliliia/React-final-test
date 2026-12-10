@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import GenreBadge from './GenreBadge';
-import type { Genre, MovieLocationState } from '../models';
+import { createFromState } from '../utils/navigation';
+import type { Genre } from '../models';
 
 interface MovieInfoProps {
   movieId: number;
@@ -13,8 +14,7 @@ interface MovieInfoProps {
 export default function MovieInfo({ movieId, title, overview = '', genres = [] }: MovieInfoProps) {
   const location = useLocation();
   // state forward: запам'ятовуємо, з якого списку (сторінка/пошук/жанр) відкрито фільм
-  const state: MovieLocationState = { from: `${location.pathname}${location.search}` };
-
+    const state = createFromState(location);
   return (
     <div className="movie-info">
       {/* stretched-link: вся картка клікабельна, але бейджі лишаються окремими посиланнями */}

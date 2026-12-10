@@ -2,8 +2,8 @@ import { Link, useLocation } from 'react-router-dom';
 import GenreBadge from './GenreBadge';
 import StarsRating from './StarsRating';
 import { imageUrl } from '../api/tmdb';
-import type { Genre, Movie, MovieLocationState } from '../models';
-
+import { createFromState } from '../utils/navigation';
+import type { Genre, Movie } from '../models';
 interface HeroBannerProps {
   movie: Movie;
   genres: Genre[];
@@ -13,7 +13,7 @@ interface HeroBannerProps {
 /** Великий банер вгорі списку: головний фільм поточної видачі. */
 export default function HeroBanner({ movie, genres, label }: HeroBannerProps) {
   const location = useLocation();
-  const state: MovieLocationState = { from: `${location.pathname}${location.search}` };
+  const state = createFromState(location);
   const backdrop = imageUrl(movie.backdrop_path ?? movie.poster_path, 'w1280');
 
   return (
